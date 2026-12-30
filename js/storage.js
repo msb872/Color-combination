@@ -1,0 +1,6 @@
+const KEY='cc-v2-formulas';
+export function loadFormulas(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+export function saveFormula(formula){const list=loadFormulas();list.unshift(formula);localStorage.setItem(KEY,JSON.stringify(list));return list}
+export function deleteFormula(id){const list=loadFormulas().filter(x=>x.id!==id);localStorage.setItem(KEY,JSON.stringify(list));return list}
+export function exportBackup(data){const blob=new Blob([JSON.stringify({...data,version:2,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='color-combination-backup.json';a.click();URL.revokeObjectURL(a.href)}
+export function importBackup(file){return new Promise((resolve,reject)=>{if(!file)return reject(Error('no file'));const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.colors)||!Array.isArray(d.values))throw Error('invalid');resolve(d)}catch(e){reject(e)}};r.onerror=reject;r.readAsText(file)})}
