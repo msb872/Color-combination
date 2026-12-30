@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <title>ترکیب رنگ با پالت پیشرفته</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8f8f8" />
   <style>
+    * { box-sizing: border-box; }
     body {
       direction: rtl;
       font-family: Tahoma, sans-serif;
       background-color: #f8f8f8;
       padding: 20px;
       text-align: center;
+      margin: 0 auto;
+      max-width: 900px;
     }
     h2 {
       margin-bottom: 20px;
@@ -22,6 +27,7 @@
       margin-bottom: 30px;
     }
     .color-box {
+      flex: 0 1 110px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -34,6 +40,7 @@
       margin-bottom: 10px;
     }
     .output-container {
+      max-width: calc(100vw - 32px);
       margin: 30px auto 10px;
       width: 260px;
       border: 4px solid #666;
@@ -42,8 +49,10 @@
       padding: 10px;
     }
     .output-color {
-      width: 250px;
-      height: 250px;
+      width: 100%;
+      max-width: 250px;
+      aspect-ratio: 1;
+      height: auto;
       border-radius: 6px;
     }
     .color-code {
@@ -71,8 +80,15 @@
       background-color: #eee;
       transition: background-color 0.3s ease;
     }
-    button:hover {
-      background-color: #ddd;
+    button:hover { background-color: #ddd; }
+    input { font-size: 16px; }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      .palette { gap: 12px; }
+      .color-box { flex-basis: 92px; width: 92px; }
+      .color-preview { width: 82px; height: 82px; }
+      button { margin: 6px 3px; padding: 10px 12px; }
+      .output-container { width: min(280px, 100%); }
     }
   </style>
 </head>
@@ -92,7 +108,6 @@
     <button onclick="downloadImage()">💾 ذخیره تصویر خروجی</button>
   </div>
 
-  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
   <script>
     const colors = [
       { name: 'قرمز', hex: '#FF0000' },
@@ -270,13 +285,22 @@
     }
 
     function downloadImage() {
-      const outputContainer = document.getElementById('outputContainer');
-      html2canvas(outputContainer).then((canvas) => {
-        const link = document.createElement('a');
-        link.download = 'color-output.png';
-        link.href = canvas.toDataURL();
-        link.click();
-      });
+      const output = document.getElementById('output');
+      const color = getComputedStyle(output).backgroundColor;
+      const canvas = document.createElement('canvas');
+      canvas.width = 900; canvas.height = 1120;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#222'; ctx.font = 'bold 42px Tahoma'; ctx.textAlign = 'center';
+      ctx.fillText('رنگ ترکیبی', 450, 75);
+      ctx.fillStyle = color; ctx.fillRect(150, 130, 600, 600);
+      ctx.fillStyle = '#222'; ctx.font = '32px monospace';
+      const code = document.getElementById('colorCodes').innerText;
+      code.split('\\n').forEach((line, i) => ctx.fillText(line, 450, 820 + i * 55));
+      const link = document.createElement('a');
+      link.download = 'color-output.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
     }
   </script>
 </body>
