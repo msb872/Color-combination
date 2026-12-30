@@ -1,10 +1,10 @@
 {
   "name": "color-combination",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Persian color mixing calculator",
+  "description": "Modular Persian color mixing and formula manager",
   "scripts": {
-    "build": "mkdir -p www && cp index.html www/index.html",
+    "build": "mkdir -p www && cp index.html www/index.html && cp -r css js www/",
     "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {
