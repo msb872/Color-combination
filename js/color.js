@@ -1,0 +1,8 @@
+export function hexToRgb(hex){const h=hex.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+export function rgbToHex(rgb){return '#'+rgb.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('')}
+export function mixColors(colors,weights){const total=weights.reduce((a,b)=>a+b,0)||1;return [0,1,2].map(ch=>Math.round(colors.reduce((sum,c,i)=>sum+hexToRgb(c.hex)[ch]*(weights[i]||0),0)/total))}
+export function rgbToCmyk([r,g,b]){let k=1-Math.max(r,g,b)/255;if(k>=1)return [0,0,0,100];return [((1-r/255-k)/(1-k))*100,((1-g/255-k)/(1-k))*100,((1-b/255-k)/(1-k))*100,k*100].map(v=>Math.round(v))}
+export function rgbToHsl([r,g,b]){r/=255;g/=255;b/=255;const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0,s=0,l=(max+min)/2;if(d){s=d/(1-Math.abs(2*l-1));switch(max){case r:h=((g-b)/d)%6;break;case g:h=(b-r)/d+2;break;default:h=(r-g)/d+4}h*=60;if(h<0)h+=360}return [Math.round(h),Math.round(s*100),Math.round(l*100)]}
+function linear(v){v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}
+export function rgbToLab(rgb){const [r,g,b]=rgb.map(linear);let x=(r*.4124564+g*.3575761+b*.1804375)/.95047,y=(r*.2126729+g*.7151522+b*.072175)/1,z=(r*.0193339+g*.119192+b*.9503041)/1.08883;const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;const fx=f(x),fy=f(y),fz=f(z);return [116*fy-16,500*(fx-fy),200*(fy-fz)]}
+export function deltaE(a,b){return Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0))}
